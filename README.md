@@ -1,43 +1,68 @@
-![](https://img.shields.io/packagist/dt/Verdancy/SQL-Sharp.svg) ![](https://img.shields.io/github/last-commit/Verdancy/SQL-Sharp.svg) ![](https://img.shields.io/github/license/Verdancy/SQL-Sharp.svg)
+# reliable-interaction
 
-# SQL Sharp
+**reliable-interaction** is a small .NET library written in C# that provides a fluent, type-safe way to build SQL statements programmatically. It includes support for standard SQL operations such as `SELECT`, `INSERT`, `UPDATE`, `DELETE`, joins, unions, table creation, and much more. The project also contains a companion `SQLiteSharp` library which simplifies interaction with SQLite databases.
 
-This library makes it possible to interact with SQL like most c# objects. It was originally going to only be SQLite but I split it off so that the SQL is separate in case it gets expanded into MYSQL and SQLServer.
+## Repository Structure
 
-It builds off the Microsft SQLite project: https://github.com/aspnet/Microsoft.Data.Sqlite
+```
+SQLSharp.sln           – Visual Studio solution
+packages/              – NuGet packages used by the projects
 
-If you wanted to create a table
-
-```csharp
-SQLCreateTable table = new SQLCreateTable("Customers");
-            table.AddField("ID", "INTEGER", 0, false, true, true);
-            table.AddField("Name", "VARCHAR", 30);
-            table.AddField("Address", "VARCHAR", 30);
-            table.AddField("City", "VARCHAR", 30);
-            table.AddField("State", "VARCHAR", 2);
-            table.AddField("Zip", "VARCHAR", 7);
-			SQLiteCreate create = new SQLiteCreate(db, table);
+SQLiteSharp/           – SQLite helper library and connection wrappers
+SQLiteSharpTester/     – Console application demonstrating SQLiteSharp usage
+SQLSharp/              – Core fluent SQL builder classes
 ```
 
-If you wanted to add multiple rows of data you could do so like this:
+## Key Features
+
+- **Fluent SQL Construction**: Classes such as `SQLSelectTable`, `SQLInsertTable`, `SQLUpdateTable`, `SQLDeleteTable`, and many others represent SQL clauses and statements.
+- **Utility Helpers**: Common string helpers in `Utilities.cs` for building comma-separated lists.
+- **SQLite Support**: `SQLiteSharp` project contains classes for working with `SQLiteConnection`, `SQLiteInsert`, `SQLiteSelect`, etc. A tester application demonstrates basic CRUD operations.
+
+## Getting Started
+
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/yourusername/reliable-interaction.git
+   cd reliable-interaction
+   ```
+
+2. **Open Solution**
+   Open `SQLSharp.sln` in Visual Studio or your preferred .NET IDE.
+
+3. **Restore NuGet Packages**
+   The solution uses `Microsoft.Data.Sqlite` packages located under `packages/`. Visual Studio should restore them automatically.
+
+4. **Build**
+   Build the solution (Debug/Release) to compile both libraries and the tester application.
+
+5. **Run the Tester**
+   Launch `SQLiteSharpTester` project to see example usage of the `SQLiteSharp` helpers.
+
+## Usage Example
 
 ```csharp
- SQLInsertTableMultiValues insertvalues = new SQLInsertTableMultiValues("Customers");
-            insertvalues.SetFields("Name", "Address", "City", "State", "Zip");
-            insertvalues.AddValues("Bob Moore", "123 No where", "NoneTown", "GH", "14538-3213");
-            insertvalues.AddValues("Jack Friar", "342 Main St", "Hopetown", "JI", "46753-3234");
-			SQLiteInsert insert = new SQLiteInsert(db, insertvalues);
+using SQLSharp;
+
+var select = new SQLSelectTable("Employees")
+    .AddColumns("Id", "Name", "Salary")
+    .Where(new SQLWhereVar("Salary", ">", 50000))
+    .OrderBy(new SQLOrderVar("Name"));
+
+string sql = select.Build();
+Console.WriteLine(sql); // SELECT Id, Name, Salary FROM Employees WHERE Salary > 50000 ORDER BY Name
 ```
 
-if you want to do a query
-```csharp
-SQLiteSelect select = new SQLiteSelect(db);
-            select.DoQuery("Customers", "*");
-```
+The `SQLiteSharp` library wraps this functionality to execute queries against a SQLite database.
 
-To Access the data from the query
-```csharp
- SqliteDataReader reader = select.GetReader();
-            while (reader.Read())
-                Console.WriteLine($"{reader["ID"]} {reader["Name"]} {reader["Address"]} {reader["City"]} {reader["State"]} {reader["Zip"]}");
-```
+## Contribution
+
+Feel free to open issues or submit pull requests. The code is structured to be simple and extensible; new SQL constructs can be added by creating corresponding classes under `SQLSharp`.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
+
+---
+
+*Last updated: February 12, 2026*
